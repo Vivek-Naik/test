@@ -75,3 +75,15 @@ async def get_hubspot_credentials_integration(user_id: str = Form(...), org_id: 
 @app.post('/integrations/hubspot/get_hubspot_items')
 async def load_slack_data_integration(credentials: str = Form(...)):
     return await get_items_hubspot(credentials)
+
+@app.get('/integrations/hubspot/check-connection')
+async def check_hubspot_connection(user_id: str, org_id: str):
+    """Check if HubSpot integration is connected for a user/org."""
+    try:
+        credentials = await get_hubspot_credentials(user_id, org_id)
+        if credentials:
+            return {"connected": True, "credentials": credentials}
+        else:
+            return {"connected": False, "credentials": None}
+    except Exception as e:
+        return {"connected": False, "credentials": None, "error": str(e)}
